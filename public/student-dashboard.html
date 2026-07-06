@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        body {
+            background:
+                radial-gradient(circle at 20% 20%, rgb(52, 2, 55), transparent 300px),
+                radial-gradient(circle at 80% 30%, rgba(111, 93, 13, 0.2), transparent 300px),
+                radial-gradient(circle at 50% 90%, rgba(20, 68, 10, 0.15), transparent 300px),
+                #071220;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            width: 230px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: rgba(1, 18, 38, 0.35);
+            backdrop-filter: blur(18px);
+            border-right: 1px solid rgba(255, 255, 255, .12);
+            box-shadow: 5px 0 20px rgba(0, 0, 0, .3);
+        }
+
+        .logo {
+            padding: 28px;
+            font-size: 30px;
+            font-weight: bold;
+            color: cyan;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, .1);
+        }
+
+        /* Sidebar Menu */
+
+        .menu {
+            padding: 15px 10px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 14px 20px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: rgba(255, 255, 255, .8);
+            transition: .3s;
+        }
+
+        .menu a:hover {
+            background: rgba(0, 255, 255, .12);
+            color: cyan;
+            transform: translateX(5px);
+        }
+
+        .menu .active {
+            background: cyan;
+            color: black !important;
+            font-weight: 600;
+            box-shadow: 0 0 15px rgba(0, 255, 255, .45);
+        }
+
+        /* Main Content */
+
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        /* Header */
+
+        .header {
+            background: rgba(1, 18, 38, .18);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, .15);
+            border-radius: 18px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+        }
+
+        .header h2,
+        .header h3,
+        .header h4 {
+            color: cyan;
+            font-weight: bold;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, .75);
+        }
+
+        /* Cards */
+
+        .card-box {
+            background: rgba(255, 255, 255, .05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
+            transition: .3s;
+        }
+
+        .card-box:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 255, 255, .3);
+            box-shadow: 0 0 20px rgba(0, 255, 255, .2);
+        }
+
+        /* Progress Bar */
+
+        .progress {
+            height: 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .08);
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, cyan, deepskyblue);
+        }
+
+        /* Profile */
+
+        .profile {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid cyan;
+        }
+
+        /* Small Cards */
+
+        .small-card {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            transition: .3s;
+        }
+
+        .small-card:hover {
+            background: rgba(255, 255, 255, .08);
+            border-color: rgba(0, 255, 255, .3);
+        }
+
+        /* Images */
+
+        .course-img {
+            width: 100%;
+            border-radius: 12px;
+            transition: .3s;
+        }
+
+        .course-img:hover {
+            transform: scale(1.03);
+        }
+
+        /* Links */
+
+        .see {
+            color: cyan;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .see:hover {
+            text-decoration: underline;
+        }
+
+        /* Tables */
+
+        .table {
+            color: white;
+        }
+
+        .table th,
+        .table td {
+            border-color: rgba(255, 255, 255, .12);
+        }
+
+        /* Animation */
+
+        .header,
+        .card-box,
+        .small-card {
+            animation: fadeUp .8s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(35px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+
+        <div class="logo">
+            QuizWiz
+        </div>
+
+        <div class="menu">
+
+            <div class="menu">
+
+                <a href="index.html">
+                    <i class="fa fa-home"></i>
+                    Home
+                </a>
+
+                <a href="student-dashboard.html" class="active">
+                    <i class="fa fa-house"></i>
+                    Dashboard
+                </a>
+
+                <a href="logout-feedback.html">
+                    <i class="fa fa-right-from-bracket"></i>
+                    Logout
+                </a>
+                <a href="attempt-quiz.html?id=QUIZ_ID" class="btn btn-success">
+                    Attempt Quiz
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="main">
+
+        <div class="header d-flex justify-content-between">
+
+            <div>
+                <h2>Welcome to Student Dashboard.</h2>
+                <p>Welcome to your learning dashboard.</p>
+            </div>
+
+            <div>
+                <i class="fa fa-bell me-3"></i>
+                <i class="fa fa-envelope me-3"></i>
+
+                <img src="https://i.pravatar.cc/40" class="profile">
+            </div>
+
+        </div>
+        <div class="row mt-4">
+
+            <div class="col-md-4">
+                <div class="card-box text-center">
+                    <h3 id="attempts">0</h3>
+                    <p>Attempted Quizzes</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card-box text-center">
+                    <h3 id="average">0%</h3>
+                    <p>Average Score</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card-box text-center">
+                    <h3 id="best">0%</h3>
+                    <p>Best Score</p>
+                </div>
+            </div>
+
+        </div>
+        <div class="row mt-4">
+
+            <div class="col-md-8">
+
+                <div class="card-box">
+
+                    <div class="d-flex justify-content-between">
+
+                        <h5>My Progress</h5>
+
+                        <a href="#" class="see">See All</a>
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+
+                <div class="card-box mt-12">
+
+                    <h5>Available Quizzes</h5>
+
+                    <div id="quizList"></div>
+
+                </div>
+                <div class="card-box mt-12">
+
+                    <h5>My Results</h5>
+
+                    <table class="table mt-12">
+
+                        <thead>
+                            <tr>
+                                <th>Quiz</th>
+                                <th>Score</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="resultHistory">
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+        <script>
+
+            const role = localStorage.getItem("role");
+
+            if (role !== "student") {
+                window.location.href = "auth.html";
+            }
+
+            const token = localStorage.getItem("token");
+
+            function logout() {
+                localStorage.clear();
+                window.location.href = "auth.html";
+            }
+
+            // Load Available Quizzes
+            async function loadQuizzes() {
+
+                const response = await fetch(
+                    "http://localhost:5000/api/quizzes",
+                    {
+                        headers: {
+                            Authorization: token
+                        }
+                    }
+                );
+
+                const quizzes = await response.json();
+
+                let html = "";
+
+                quizzes.forEach(quiz => {
+
+                    html += `
+        <div class="card p-3 mb-3">
+            <h5>${quiz.title}</h5>
+
+            <p>
+                Duration: ${quiz.duration} minutes
+            </p>
+
+            <a href="attempt-quiz.html?id=${quiz._id}"
+               class="btn btn-primary">
+               Attempt Quiz
+            </a>
+
+        </div>`;
+                });
+
+                document.getElementById("quizList").innerHTML = html;
+            }
+
+
+            // Load Student Results
+            async function loadResults() {
+
+                const response = await fetch(
+                    "http://localhost:5000/api/results/my",
+                    {
+                        headers: {
+                            Authorization: token
+                        }
+                    }
+                );
+
+                const results = await response.json();
+
+                let html = "";
+                let total = 0;
+                let best = 0;
+
+                results.forEach(result => {
+
+                    total += result.percentage;
+
+                    if (result.percentage > best) {
+                        best = result.percentage;
+                    }
+
+                    html += `
+        <tr>
+            <td>${result.quizId.title}</td>
+            <td>${result.score}/${result.total}</td>
+            <td>${result.percentage}%</td>
+        </tr>`;
+                });
+
+                document.getElementById("resultHistory").innerHTML = html;
+                document.getElementById("attempts").innerText = results.length;
+
+                if (results.length > 0) {
+
+                    document.getElementById("average").innerText =
+                        Math.round(total / results.length) + "%";
+
+                    document.getElementById("best").innerText =
+                        best + "%";
+                }
+            }
+
+            loadQuizzes();
+            loadResults();
+
+        </script>
+
+</body>
+
+</html>

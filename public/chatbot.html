@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+/* Floating Button */
+
+#chat-toggle{
+    position:fixed;
+    bottom:25px;
+    right:25px;
+    width:65px;
+    height:65px;
+    border:none;
+    border-radius:50%;
+    background:linear-gradient(135deg,#0d6efd,#00b4d8);
+    color:#fff;
+    font-size:28px;
+    cursor:pointer;
+    box-shadow:0 10px 25px rgba(0,0,0,.25);
+    transition:.3s;
+    z-index:9999;
+}
+
+#chat-toggle:hover{
+    transform:scale(1.08);
+}
+
+/* Chat Window */
+
+#chat-window{
+
+    position:fixed;
+    bottom:100px;
+    right:25px;
+
+    width:360px;
+    height:560px;
+
+    background:#fff;
+
+    border-radius:20px;
+
+    overflow:hidden;
+
+    display:none;
+
+    flex-direction:column;
+
+    box-shadow:0 15px 40px rgba(0,0,0,.2);
+
+    z-index:9999;
+
+}
+
+/* Header */
+
+.chat-header{
+
+    background:linear-gradient(90deg,#0d6efd,#00b4d8);
+
+    color:white;
+
+    padding:15px 20px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+}
+
+.chat-header h5{
+
+    margin:0;
+
+    font-size:18px;
+
+}
+
+.chat-header small{
+
+    opacity:.9;
+
+}
+
+#close-chat{
+
+    border:none;
+
+    background:none;
+
+    color:white;
+
+    font-size:28px;
+
+    cursor:pointer;
+
+}
+
+/* Chat Body */
+
+#chat-body{
+
+    flex:1;
+
+    overflow-y:auto;
+
+    padding:18px;
+
+    background:#f5f8fc;
+
+}
+
+/* Messages */
+
+.bot-message,
+.user-message{
+
+    max-width:80%;
+
+    padding:12px 16px;
+
+    border-radius:15px;
+
+    margin-bottom:15px;
+
+    line-height:1.5;
+
+    word-wrap:break-word;
+
+}
+
+.bot-message{
+
+    background:white;
+
+    color:#333;
+
+    border-bottom-left-radius:5px;
+
+    box-shadow:0 3px 10px rgba(0,0,0,.08);
+
+}
+
+.user-message{
+
+    margin-left:auto;
+
+    background:#0d6efd;
+
+    color:white;
+
+    border-bottom-right-radius:5px;
+
+}
+
+/* Quick Buttons */
+
+.quick-actions{
+
+    display:flex;
+
+    gap:8px;
+
+    flex-wrap:wrap;
+
+    padding:12px;
+
+    background:#fff;
+
+    border-top:1px solid #eee;
+
+}
+
+.quick-btn{
+
+    border:none;
+
+    padding:8px 14px;
+
+    border-radius:25px;
+
+    background:#eaf3ff;
+
+    color:#0d6efd;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+.quick-btn:hover{
+
+    background:#0d6efd;
+
+    color:white;
+
+}
+
+/* Footer */
+
+.chat-footer{
+
+    display:flex;
+
+    gap:10px;
+
+    padding:15px;
+
+    background:white;
+
+    border-top:1px solid #ddd;
+
+}
+
+#user-input{
+
+    flex:1;
+
+    border:1px solid #ccc;
+
+    border-radius:30px;
+
+    padding:12px 18px;
+
+    outline:none;
+
+    font-size:15px;
+
+}
+
+#user-input:focus{
+
+    border-color:#0d6efd;
+
+}
+
+#send-btn{
+
+    width:48px;
+
+    height:48px;
+
+    border:none;
+
+    border-radius:50%;
+
+    background:#0d6efd;
+
+    color:white;
+
+    cursor:pointer;
+
+    font-size:18px;
+
+}
+
+#send-btn:hover{
+
+    background:#084298;
+
+}
+
+/* Scrollbar */
+
+#chat-body::-webkit-scrollbar{
+
+    width:6px;
+
+}
+
+#chat-body::-webkit-scrollbar-thumb{
+
+    background:#b9c7d8;
+
+    border-radius:20px;
+
+}
+
+/* Responsive */
+
+@media(max-width:500px){
+
+    #chat-window{
+
+        width:95%;
+
+        height:85vh;
+
+        right:2.5%;
+
+        bottom:90px;
+
+    }
+
+}
+    </style>
+</head>
+<body>
+    <div id="chatbot">
+
+    <!-- Floating Chat Button -->
+    <button id="chat-toggle">
+        💬
+    </button>
+
+    <!-- Chat Window -->
+    <div id="chat-window">
+
+        <!-- Header -->
+        <div class="chat-header">
+
+            <div>
+                <h5>QuizWiz Assistant</h5>
+                <small>Always here to help 😊</small>
+            </div>
+
+            <button id="close-chat">&times;</button>
+
+        </div>
+
+        <!-- Chat Body -->
+        <div id="chat-body">
+
+            <div class="bot-message">
+                👋 Hello! Welcome to <b>QuizWiz</b>.
+                <br><br>
+                I can help you with:
+                <br>📚 Taking quizzes
+                <br>📝 Creating quizzes
+                <br>📈 Viewing results
+                <br>🔑 Login problems
+                <br>❓ Frequently asked questions
+            </div>
+
+        </div>
+
+        <!-- Quick Buttons -->
+        <div class="quick-actions">
+
+            <button class="quick-btn">Login</button>
+            <button class="quick-btn">Register</button>
+            <button class="quick-btn">Take Quiz</button>
+            <button class="quick-btn">Results</button>
+
+        </div>
+
+        <!-- Input Area -->
+        <div class="chat-footer">
+
+            <input
+                type="text"
+                id="user-input"
+                placeholder="Type your question...">
+
+            <button id="send-btn">
+                ➤
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+<script>
+    // ====== Elements ======
+const chatToggle = document.getElementById("chat-toggle");
+const chatWindow = document.getElementById("chat-window");
+const closeChat = document.getElementById("close-chat");
+
+const sendBtn = document.getElementById("send-btn");
+const userInput = document.getElementById("user-input");
+const chatBody = document.getElementById("chat-body");
+
+const quickBtns = document.querySelectorAll(".quick-btn");
+
+// ====== Open Chat ======
+chatToggle.addEventListener("click", () => {
+    chatWindow.style.display = "flex";
+    chatToggle.style.display = "none";
+});
+
+// ====== Close Chat ======
+closeChat.addEventListener("click", () => {
+    chatWindow.style.display = "none";
+    chatToggle.style.display = "block";
+});
+
+// ====== Add Message ======
+function addMessage(message, sender) {
+
+    const div = document.createElement("div");
+
+    div.className = sender === "user"
+        ? "user-message"
+        : "bot-message";
+
+    div.innerHTML = message;
+
+    chatBody.appendChild(div);
+
+    chatBody.scrollTop = chatBody.scrollHeight;
+
+    saveChat();
+}
+
+// ====== Typing Animation ======
+function showTyping() {
+
+    const typing = document.createElement("div");
+
+    typing.className = "bot-message";
+
+    typing.id = "typing";
+
+    typing.innerHTML = "✍️ Typing...";
+
+    chatBody.appendChild(typing);
+
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function removeTyping() {
+
+    const typing = document.getElementById("typing");
+
+    if (typing) typing.remove();
+
+}
+
+// ====== Bot Replies ======
+
+function getBotReply(message) {
+
+    message = message.toLowerCase();
+
+    if (
+        message.includes("login")
+    )
+        return "To login, click the Login button on the homepage and enter your email and password.";
+
+    if (
+        message.includes("register")
+    )
+        return "Click Register, fill in your information, and create your QuizWiz account.";
+
+    if (
+        message.includes("quiz")
+    )
+        return "Go to the Student Dashboard, choose a quiz, and click <b>Start Quiz</b>.";
+
+    if (
+        message.includes("result")
+    )
+        return "You can view your quiz results from your Student Dashboard.";
+
+    if (
+        message.includes("teacher")
+    )
+        return "Teachers can create, edit, and manage quizzes from the Teacher Dashboard.";
+
+    if (
+        message.includes("password")
+    )
+        return "If you forgot your password, click the 'Forgot Password' option on the login page.";
+
+    if (
+        message.includes("hello") ||
+        message.includes("hi")
+    )
+        return "Hello 👋 Welcome to QuizWiz! How can I help you today?";
+
+    if (
+        message.includes("thanks")
+    )
+        return "You're welcome 😊 Happy Learning!";
+
+    return "Sorry 😔 I couldn't understand your question. Please try asking about login, registration, quizzes, results, teachers, or passwords.";
+}
+
+// ====== Send Message ======
+
+function sendMessage() {
+
+    const text = userInput.value.trim();
+
+    if (text === "") return;
+
+    addMessage(text, "user");
+
+    userInput.value = "";
+
+    showTyping();
+
+    setTimeout(() => {
+
+        removeTyping();
+
+        const reply = getBotReply(text);
+
+        addMessage(reply, "bot");
+
+    }, 1000);
+
+}
+
+// ====== Button ======
+
+sendBtn.addEventListener("click", sendMessage);
+
+// ====== Enter Key ======
+
+userInput.addEventListener("keypress", function(e){
+
+    if(e.key==="Enter"){
+
+        sendMessage();
+
+    }
+
+});
+
+// ====== Quick Buttons ======
+
+quickBtns.forEach(btn=>{
+
+    btn.addEventListener("click",()=>{
+
+        userInput.value=btn.innerText;
+
+        sendMessage();
+
+    });
+
+});
+
+// ====== Save Chat ======
+
+function saveChat(){
+
+    localStorage.setItem("quizwizChat", chatBody.innerHTML);
+
+}
+
+// ====== Load Chat ======
+
+window.onload=function(){
+
+    const history=localStorage.getItem("quizwizChat");
+
+    if(history){
+
+        chatBody.innerHTML=history;
+
+    }
+
+}
+</script>
+</body>
+</html>
