@@ -27,6 +27,9 @@ app.use("/api/auth", authRoutes);
 app.use("/api/quizzes", quizRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/results", resultRoutes);
+ app.get("/", (req, res) => {
+       res.redirect("/auth.html");
+   });
 
 // --------------------------------------------------------
 // MongoDB connection, cached across invocations.
