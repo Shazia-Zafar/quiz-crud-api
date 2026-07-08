@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const dotenv = require("dotenv");
 const cors = require("cors");
 const path = require("path");
-
+const MDB = process.env.MONGO_URI;
 dotenv.config();
 
 const app = express();
@@ -38,8 +38,9 @@ let cachedConnection = global._mongooseConnection;
 
 async function connectToDatabase() {
     if (!cachedConnection) {
+        
         cachedConnection = mongoose
-            .connect(process.env.MONGO_URI)
+            .connect(MDB)
             .then((conn) => {
                 console.log("MongoDB Connected");
                 return conn;
