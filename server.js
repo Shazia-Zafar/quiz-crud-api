@@ -26,17 +26,17 @@ const resultRoutes = require("./routes/resultRoutes");
 
 app.use("/api/auth", authRoutes);
 app.use("/api/quizzes", quizRoutes);
-//app.use("/api/admin", adminRoutes);
-//app.use("/api/results", resultRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/results", resultRoutes);
 
 mongoose.connect(process.env.MONGO_URI)
-.then(() => {
-    console.log("MongoDB Connected");
+    .then(() => {
+        console.log("MongoDB Connected");
 
-    app.listen(process.env.PORT, () => {
-        console.log("Server running on port", process.env.PORT);
+        app.listen(process.env.PORT, () => {
+            console.log("Server running on port", process.env.PORT);
+        });
+    })
+    .catch(err => {
+        console.log("DB Error:", err);
     });
-})
-.catch(err => {
-    console.log("DB Error:", err);
-});
