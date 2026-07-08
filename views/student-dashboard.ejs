@@ -313,9 +313,17 @@
 
                 <div class="card-box mt-12">
 
-                    <h5>Available Quizzes</h5>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h5 class="mb-0">Available Quizzes</h5>
+                        <input
+                            type="text"
+                            id="quizSearch"
+                            class="form-control"
+                            style="max-width: 260px;"
+                            placeholder="Search quizzes...">
+                    </div>
 
-                    <div id="quizList"></div>
+                    <div id="quizList" class="mt-3"></div>
 
                 </div>
                 <div class="card-box mt-12">
@@ -358,23 +366,55 @@
                 window.location.href = "auth.html";
             }
 
+            let allQuizzes = [];
+            let attemptedQuizIds = new Set();
+
             // Load Available Quizzes
             async function loadQuizzes() {
 
-                const response = await fetch(
-                    "http://localhost:5000/api/quizzes",
-                    {
-                        headers: {
-                            Authorization: token
-                        }
-                    }
-                );
+                try {
 
-                const quizzes = await response.json();
+                    const [quizRes, attemptsRes] = await Promise.all([
+                        fetch("http://localhost:5000/api/quizzes", {
+                            headers: { Authorization: "Bearer " + token }
+                        }),
+                        fetch("http://localhost:5000/api/quizzes/my/attempts", {
+                            headers: { Authorization: "Bearer " + token }
+                        })
+                    ]);
+
+                    const quizzes = await quizRes.json();
+                    const attempts = await attemptsRes.json();
+
+                    allQuizzes = Array.isArray(quizzes) ? quizzes : [];
+
+                    attemptedQuizIds = new Set(
+                        (Array.isArray(attempts) ? attempts : [])
+                            .map(a => a.quizId?._id || a.quizId)
+                    );
+
+                    renderQuizzes(allQuizzes);
+
+                } catch (err) {
+                    console.error("Failed to load quizzes:", err);
+                    document.getElementById("quizList").innerHTML =
+                        `<p class="text-danger">Failed to load quizzes.</p>`;
+                }
+            }
+
+            function renderQuizzes(quizzes) {
+
+                if (quizzes.length === 0) {
+                    document.getElementById("quizList").innerHTML =
+                        `<p class="text-white-50">No quizzes found.</p>`;
+                    return;
+                }
 
                 let html = "";
 
                 quizzes.forEach(quiz => {
+
+                    const completed = attemptedQuizIds.has(quiz._id);
 
                     html += `
         <div class="card p-3 mb-3">
@@ -384,10 +424,13 @@
                 Duration: ${quiz.duration} minutes
             </p>
 
-            <a href="attempt-quiz.html?id=${quiz._id}"
-               class="btn btn-primary">
-               Attempt Quiz
-            </a>
+            ${completed
+                ? `<span class="badge bg-success align-self-start">Completed</span>`
+                : `<a href="attempt-quiz.html?id=${quiz._id}"
+                       class="btn btn-primary">
+                       Attempt Quiz
+                   </a>`
+            }
 
         </div>`;
                 });
@@ -395,51 +438,81 @@
                 document.getElementById("quizList").innerHTML = html;
             }
 
+            document.getElementById("quizSearch").addEventListener("input", (e) => {
+                const term = e.target.value.toLowerCase();
+                const filtered = allQuizzes.filter(q =>
+                    q.title.toLowerCase().includes(term) ||
+                    (q.description || "").toLowerCase().includes(term)
+                );
+                renderQuizzes(filtered);
+            });
+
 
             // Load Student Results
             async function loadResults() {
 
-                const response = await fetch(
-                    "http://localhost:5000/api/results/my",
-                    {
-                        headers: {
-                            Authorization: token
+                try {
+
+                    const response = await fetch(
+                        "http://localhost:5000/api/results/my",
+                        {
+                            headers: {
+                                Authorization: "Bearer " + token
+                            }
                         }
-                    }
-                );
+                    );
 
-                const results = await response.json();
+                    const results = await response.json();
 
-                let html = "";
-                let total = 0;
-                let best = 0;
-
-                results.forEach(result => {
-
-                    total += result.percentage;
-
-                    if (result.percentage > best) {
-                        best = result.percentage;
+                    if (!Array.isArray(results) || results.length === 0) {
+                        document.getElementById("resultHistory").innerHTML = `
+                            <tr>
+                                <td colspan="3" class="text-center">
+                                    No attempts yet.
+                                </td>
+                            </tr>
+                        `;
+                        return;
                     }
 
-                    html += `
+                    let html = "";
+                    let total = 0;
+                    let best = 0;
+
+                    results.forEach(result => {
+
+                        total += result.percentage || 0;
+
+                        if (result.percentage > best) {
+                            best = result.percentage;
+                        }
+
+                        html += `
         <tr>
-            <td>${result.quizId.title}</td>
+            <td>${result.quizId?.title || "Deleted quiz"}</td>
             <td>${result.score}/${result.total}</td>
             <td>${result.percentage}%</td>
         </tr>`;
-                });
+                    });
 
-                document.getElementById("resultHistory").innerHTML = html;
-                document.getElementById("attempts").innerText = results.length;
-
-                if (results.length > 0) {
+                    document.getElementById("resultHistory").innerHTML = html;
+                    document.getElementById("attempts").innerText = results.length;
 
                     document.getElementById("average").innerText =
                         Math.round(total / results.length) + "%";
 
                     document.getElementById("best").innerText =
                         best + "%";
+
+                } catch (err) {
+                    console.error("Failed to load results:", err);
+                    document.getElementById("resultHistory").innerHTML = `
+                        <tr>
+                            <td colspan="3" class="text-center">
+                                Failed to load results.
+                            </td>
+                        </tr>
+                    `;
                 }
             }
 

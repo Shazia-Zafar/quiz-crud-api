@@ -91,9 +91,20 @@ router.get("/teacher/my", auth, async (req, res) => {
             });
         }
 
-        const quizzes = await Quiz.find({
+        const search = req.query.search || "";
+
+        const filter = {
             createdBy: req.user.id
-        }).sort({
+        };
+
+        if (search.trim() !== "") {
+            filter.$or = [
+                { title: { $regex: search, $options: "i" } },
+                { description: { $regex: search, $options: "i" } }
+            ];
+        }
+
+        const quizzes = await Quiz.find(filter).sort({
             createdAt: -1
         });
 

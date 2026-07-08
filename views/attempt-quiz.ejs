@@ -370,9 +370,22 @@
 
         // Submit Quiz
 
+        let submitted = false;
+
         async function submitQuiz() {
 
+            if (submitted) return;
+            submitted = true;
+
             try {
+
+                // The backend matches answers by question id, so we
+                // must send { questionId, answer } pairs rather than a
+                // plain array of answer strings (which always scored 0).
+                const formattedAnswers = questions.map((q, index) => ({
+                    questionId: q._id,
+                    answer: answers[index] || ""
+                }));
 
                 const response = await fetch(
                     "http://localhost:5000/api/quizzes/" + quizId + "/attempt",
@@ -382,13 +395,19 @@
                             "Content-Type": "application/json",
                             "Authorization": "Bearer " + token
                         },
-                        body: JSON.stringify({ answers })
+                        body: JSON.stringify({ answers: formattedAnswers })
                     }
                 );
 
                 const data = await response.json();
 
                 console.log(data);
+
+                if (!response.ok) {
+                    submitted = false;
+                    alert(data.msg || data.message || "Quiz submission failed.");
+                    return;
+                }
 
                 localStorage.setItem("score", data.score);
 

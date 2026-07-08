@@ -6,6 +6,11 @@ const quizSchema = new mongoose.Schema({
         required: true
     },
 
+    description: {
+        type: String,
+        default: ""
+    },
+
     duration: {
         type: Number,
         default: 30

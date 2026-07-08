@@ -375,9 +375,7 @@
 
                 <img src="media/DP.jpeg" class="profile">
             </div>
-            <div class="mb-3">
-                <input type="text" id="search" class="form-control" placeholder="Search Quiz...">
-            </div>
+
         </div>
         <div class="row mt-4">
 
@@ -418,16 +416,75 @@
 
 
 
-        <div class="col-md-12" style="margin-top: 30px;">
+        <div class="row mt-4">
 
-            <div class="card-box">
+            <div class="col-md-4">
 
-                <h5>Quick Create</h5>
+                <div class="card-box" style="height:100%;">
+                    <h5>Quick Create</h5>
 
+                    <button class="btn quick-btn" onclick="window.location.href='create-quiz.html'">
+                        Create Quiz
+                    </button>
 
-                <button class="btn quick-btn" onclick="window.location.href='create-quiz.html'">
-                    Create Quiz
-                </button>
+                    <button class="btn quick-btn" onclick="window.location.href='manage-quizzes.html'">
+                        Manage Quizzes
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="col-md-8">
+
+                <div class="card-box">
+                    <h5>Average Score by Quiz</h5>
+                    <canvas id="barChart" height="140"></canvas>
+                    <p id="barChartEmpty" class="text-center mt-3" style="display:none; color: rgba(255,255,255,.6);">
+                        No attempts yet — scores will appear here once students take your quizzes.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="row mt-4">
+
+            <div class="col-md-12">
+
+                <div class="table-box">
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5>Recent Student Results</h5>
+                        <input
+                            type="text"
+                            id="resultFilter"
+                            class="form-control"
+                            style="max-width: 260px;"
+                            placeholder="Filter by student or quiz...">
+                    </div>
+
+                    <table class="table">
+
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Quiz</th>
+                                <th>Score</th>
+                                <th>Percentage</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="resultTable">
+                            <tr>
+                                <td colspan="5" class="text-center">Loading...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
 
             </div>
 
@@ -537,98 +594,189 @@
             document.getElementById("teacherName").innerText =
                 `Welcome, ${teacherName} 👋`;
         }
+        let allResults = [];
+
         async function loadStats() {
 
-            const res = await fetch(
-                "http://localhost:5000/api/results/stats",
-                {
-                    headers: {
-                        Authorization: token
+            try {
+
+                const res = await fetch(
+                    "http://localhost:5000/api/results/stats",
+                    {
+                        headers: {
+                            Authorization: "Bearer " + token
+                        }
                     }
-                }
-            );
+                );
 
-            const data = await res.json();
+                const data = await res.json();
 
-            document.getElementById("totalStudents").innerText =
-                data.totalStudents;
+                document.getElementById("totalStudents").innerText =
+                    data.totalStudents ?? 0;
 
-            document.getElementById("totalQuizzes").innerText =
-                data.totalQuizzes;
+                document.getElementById("totalQuizzes").innerText =
+                    data.totalQuizzes ?? 0;
 
-            document.getElementById("totalAttempts").innerText =
-                data.totalAttempts;
+                document.getElementById("totalAttempts").innerText =
+                    data.totalAttempts ?? 0;
 
-            document.getElementById("averageScore").innerText =
-                data.averageScore + "%";
+                document.getElementById("averageScore").innerText =
+                    (data.averageScore ?? 0) + "%";
+
+            } catch (err) {
+                console.error("Failed to load stats:", err);
+            }
         }
 
-        async function loadResults() {
+        function renderResultsTable(results) {
 
-            const res = await fetch(
-                "http://localhost:5000/api/results/teacher",
-                {
-                    headers: {
-                        Authorization: token
-                    }
-                }
-            );
+            const table = document.getElementById("resultTable");
 
-            const results = await res.json();
+            if (results.length === 0) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center">
+                            No student attempts yet.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
 
             let html = "";
 
-            let total = 0;
-
             results.forEach(result => {
 
-                total += result.percentage || 0;
+                const passed = (result.percentage || 0) >= 50;
 
                 html += `
         <tr>
-            <td>${result.studentId.name}</td>
-            <td>${result.quizId.title}</td>
+            <td>${result.studentId?.name || "Unknown"}</td>
+            <td>${result.quizId?.title || "Deleted quiz"}</td>
             <td>${result.score}/${result.total}</td>
             <td>${result.percentage}%</td>
+            <td>
+                <span class="badge ${passed ? "bg-success" : "bg-danger"}">
+                    ${passed ? "Pass" : "Fail"}
+                </span>
+            </td>
         </tr>
         `;
             });
 
-            document.getElementById("resultTable").innerHTML = html;
+            table.innerHTML = html;
+        }
 
-            if (results.length > 0) {
+        function renderBarChart(results) {
 
-                document.getElementById("averageScore")
-                    .innerText =
-                    Math.round(total / results.length) + "%";
+            const emptyMsg = document.getElementById("barChartEmpty");
+            const canvas = document.getElementById("barChart");
+
+            if (results.length === 0) {
+                canvas.style.display = "none";
+                emptyMsg.style.display = "block";
+                return;
+            }
+
+            canvas.style.display = "block";
+            emptyMsg.style.display = "none";
+
+            // Average percentage per quiz, from real attempt data.
+            const byQuiz = {};
+
+            results.forEach(result => {
+                const title = result.quizId?.title || "Deleted quiz";
+                if (!byQuiz[title]) {
+                    byQuiz[title] = { total: 0, count: 0 };
+                }
+                byQuiz[title].total += result.percentage || 0;
+                byQuiz[title].count += 1;
+            });
+
+            const labels = Object.keys(byQuiz);
+            const data = labels.map(label =>
+                Math.round(byQuiz[label].total / byQuiz[label].count)
+            );
+
+            new Chart(canvas, {
+
+                type: 'bar',
+
+                data: {
+                    labels,
+                    datasets: [{
+                        label: "Average Score (%)",
+                        data,
+                        backgroundColor: '#008899'
+                    }]
+                },
+
+                options: {
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+
+            });
+        }
+
+        async function loadResults() {
+
+            try {
+
+                const res = await fetch(
+                    "http://localhost:5000/api/results/teacher",
+                    {
+                        headers: {
+                            Authorization: "Bearer " + token
+                        }
+                    }
+                );
+
+                const results = await res.json();
+
+                allResults = Array.isArray(results) ? results : [];
+
+                renderResultsTable(allResults);
+                renderBarChart(allResults);
+
+            } catch (err) {
+                console.error("Failed to load results:", err);
+                document.getElementById("resultTable").innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center">
+                            Failed to load results.
+                        </td>
+                    </tr>
+                `;
             }
         }
 
-        loadStats();
-        loadResults();
-        new Chart(document.getElementById("barChart"), {
+        // Client-side filter over already-loaded results — instant,
+        // no extra round trip needed for a list this size.
+        document.getElementById("resultFilter").addEventListener("input", (e) => {
 
-            type: 'bar',
+            const term = e.target.value.toLowerCase();
 
-            data: {
-                labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'],
+            const filtered = allResults.filter(result => {
+                const studentName = (result.studentId?.name || "").toLowerCase();
+                const quizTitle = (result.quizId?.title || "").toLowerCase();
+                return studentName.includes(term) || quizTitle.includes(term);
+            });
 
-                datasets: [{
-                    data: [30, 45, 60, 70, 95],
-                    backgroundColor: '#008899'
-                }]
-            },
-
-            options: {
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                }
-            }
-
+            renderResultsTable(filtered);
         });
 
+        loadStats();
+        loadResults();
 
         function logout() {
 
@@ -636,7 +784,7 @@
 
             window.location.href = "auth.html";
         }
-       
+
     </script>
 
 </body>

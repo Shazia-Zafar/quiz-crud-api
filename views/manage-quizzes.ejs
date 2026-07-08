@@ -298,29 +298,6 @@
 
 
     </script>
-    <div class="search-box">
-
-        <div class="row">
-
-            <div class="col-md-8">
-
-                <input type="text" id="search" class="form-control" placeholder="Search Quiz...">
-
-            </div>
-
-            <div class="col-md-4">
-
-                <button class="btn btn-info w-100" onclick="loadQuizzes()">
-
-                    Search
-
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
     <div class="sidebar">
 
         <div class="logo">
@@ -370,6 +347,54 @@
 
         <p>Search, Edit and Delete your quizzes.</p>
 
+        <div class="row mb-3">
+
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <h3 id="statTotal">0</h3>
+                    <p>Total Quizzes</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <h3 id="statAvgDuration">0</h3>
+                    <p>Avg Duration (mins)</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <h3 id="statShowing">0</h3>
+                    <p>Showing</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="search-box">
+
+            <div class="row g-2">
+
+                <div class="col-md-9">
+                    <input
+                        type="text"
+                        id="search"
+                        class="form-control"
+                        placeholder="Search quizzes by title or description...">
+                </div>
+
+                <div class="col-md-3">
+                    <button class="btn btn-info w-100" id="searchBtn">
+                        <i class="fa fa-search"></i>
+                        Search
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
         <div class="table-card">
 
             <table class="table table-hover">
@@ -411,6 +436,20 @@
             loadQuizzes();
         };
 
+        // Live search: re-query as the teacher types, without spamming
+        // the server on every keystroke.
+        let searchDebounce;
+
+        document.getElementById("search").addEventListener("input", () => {
+            clearTimeout(searchDebounce);
+            searchDebounce = setTimeout(loadQuizzes, 350);
+        });
+
+        document.getElementById("searchBtn").addEventListener("click", () => {
+            clearTimeout(searchDebounce);
+            loadQuizzes();
+        });
+
         // Load Quizzes
         async function loadQuizzes() {
 
@@ -443,8 +482,21 @@
                 </tr>
             `;
 
+                    document.getElementById("statTotal").innerText = 0;
+                    document.getElementById("statAvgDuration").innerText = 0;
+                    document.getElementById("statShowing").innerText = 0;
+
                     return;
                 }
+
+                const avgDuration = Math.round(
+                    quizzes.reduce((sum, q) => sum + (q.duration || 30), 0) /
+                    quizzes.length
+                );
+
+                document.getElementById("statTotal").innerText = quizzes.length;
+                document.getElementById("statAvgDuration").innerText = avgDuration;
+                document.getElementById("statShowing").innerText = quizzes.length;
 
                 quizzes.forEach(q => {
 
