@@ -587,6 +587,10 @@
     <script>
         console.log("Role:", localStorage.getItem("role"));
 
+        // Use the domain the page is actually served from (works locally
+        // and once deployed to Vercel), instead of a hardcoded localhost URL.
+        const API_BASE = window.location.origin + "/api";
+
         const token = localStorage.getItem("token");
         const teacherName = localStorage.getItem("name");
 
@@ -601,7 +605,7 @@
             try {
 
                 const res = await fetch(
-                    "http://localhost:5000/api/results/stats",
+                    API_BASE + "/results/stats",
                     {
                         headers: {
                             Authorization: "Bearer " + token
@@ -733,7 +737,7 @@
             try {
 
                 const res = await fetch(
-                    "http://localhost:5000/api/results/teacher",
+                    API_BASE + "/results/teacher",
                     {
                         headers: {
                             Authorization: "Bearer " + token

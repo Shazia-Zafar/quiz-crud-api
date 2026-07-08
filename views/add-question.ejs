@@ -226,6 +226,10 @@ label {
 
     <script>
 
+        // Use the domain the page is actually served from (works locally
+        // and once deployed to Vercel), instead of a hardcoded localhost URL.
+        const API_BASE = window.location.origin + "/api";
+
         const params =
             new URLSearchParams(window.location.search);
 
@@ -271,7 +275,7 @@ label {
                 try {
 
                     const response = await fetch(
-                        `http://localhost:5000/api/quizzes/${quizId}/questions`,
+                        `${API_BASE}/quizzes/${quizId}/questions`,
                         {
                             method: "POST",
                             headers: {

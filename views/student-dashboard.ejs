@@ -361,6 +361,11 @@
 
             const token = localStorage.getItem("token");
 
+            // Use the domain the page is actually served from (works
+            // locally and once deployed to Vercel), instead of a
+            // hardcoded localhost URL.
+            const API_BASE = window.location.origin + "/api";
+
             function logout() {
                 localStorage.clear();
                 window.location.href = "auth.html";
@@ -375,10 +380,10 @@
                 try {
 
                     const [quizRes, attemptsRes] = await Promise.all([
-                        fetch("http://localhost:5000/api/quizzes", {
+                        fetch(API_BASE + "/quizzes", {
                             headers: { Authorization: "Bearer " + token }
                         }),
-                        fetch("http://localhost:5000/api/quizzes/my/attempts", {
+                        fetch(API_BASE + "/quizzes/my/attempts", {
                             headers: { Authorization: "Bearer " + token }
                         })
                     ]);
@@ -454,7 +459,7 @@
                 try {
 
                     const response = await fetch(
-                        "http://localhost:5000/api/results/my",
+                        API_BASE + "/results/my",
                         {
                             headers: {
                                 Authorization: "Bearer " + token

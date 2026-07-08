@@ -99,6 +99,10 @@
 
     <script>
 
+        // Use the domain the page is actually served from (works locally
+        // and once deployed to Vercel), instead of a hardcoded localhost URL.
+        const API_BASE = window.location.origin + "/api";
+
         document.getElementById("quizForm")
             .addEventListener("submit", async function (e) {
 
@@ -118,7 +122,7 @@
                 try {
 
                     const response = await fetch(
-                        "http://localhost:5000/api/quizzes",
+                        API_BASE + "/quizzes",
                         {
                             method: "POST",
                             headers: {

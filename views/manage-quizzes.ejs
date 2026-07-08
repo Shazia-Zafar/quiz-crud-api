@@ -422,7 +422,9 @@
 
     </div>
     <script>
-        const API = "http://localhost:5000/api";
+        // Use the domain the page is actually served from (works locally
+        // and once deployed to Vercel), instead of a hardcoded localhost URL.
+        const API = window.location.origin + "/api";
 
         const token = localStorage.getItem("token");
 

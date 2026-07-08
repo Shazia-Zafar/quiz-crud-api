@@ -14,7 +14,7 @@ app.use(cors());
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/", (req, res) => {
-    res.json({ message: "API running" });
+    res.redirect("/auth.html");
 });
 
 // Routes
@@ -27,9 +27,6 @@ app.use("/api/auth", authRoutes);
 app.use("/api/quizzes", quizRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/results", resultRoutes);
- app.get("/", (req, res) => {
-       res.redirect("/auth.html");
-   });
 
 // --------------------------------------------------------
 // MongoDB connection, cached across invocations.

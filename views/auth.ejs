@@ -257,6 +257,11 @@
                     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
                     <script>
 
+                        // Use the domain the page is actually served from
+                        // (works locally and once deployed to Vercel),
+                        // instead of a hardcoded localhost URL.
+                        const API_BASE = window.location.origin + "/api";
+
                         document.getElementById("registerBtn").addEventListener(
                             "click",
                             async function () {
@@ -278,7 +283,7 @@
                                     console.log(name, email, password, role);
 
                                     const response = await fetch(
-                                        "http://localhost:5000/api/auth/signup",
+                                        API_BASE + "/auth/signup",
                                         {
                                             method: "POST",
                                             headers: {
@@ -321,7 +326,7 @@
                                     document.getElementById("loginPassword").value;
 
                                 const response = await fetch(
-                                    "http://localhost:5000/api/auth/login",
+                                    API_BASE + "/auth/login",
                                     {
                                         method: "POST",
                                         headers: {

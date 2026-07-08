@@ -204,6 +204,10 @@
     <script>
 
 
+        // Use the domain the page is actually served from (works locally
+        // and once deployed to Vercel), instead of a hardcoded localhost URL.
+        const API_BASE = window.location.origin + "/api";
+
         let questions = [];
         let current = 0;
         let answers = [];
@@ -218,7 +222,7 @@
 
             try {
                 const response = await fetch(
-                    "http://localhost:5000/api/quizzes/" + quizId,
+                    API_BASE + "/quizzes/" + quizId,
                     {
                         headers: {
                             Authorization: "Bearer " + token
@@ -388,7 +392,7 @@
                 }));
 
                 const response = await fetch(
-                    "http://localhost:5000/api/quizzes/" + quizId + "/attempt",
+                    API_BASE + "/quizzes/" + quizId + "/attempt",
                     {
                         method: "POST",
                         headers: {
